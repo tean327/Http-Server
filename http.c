@@ -15,8 +15,6 @@ int createServerSocket(int port);
 int acceptClient(int server_fd, uint32_t *ip);
 int isClientAllowed(uint32_t ip);
 void sendResponse(int fd, int code, const char *status, const char* contentType, const void *body, size_t size);
-void sendImage(int fd, int code, const char *status, const Image* img);
-void sendHTML(int fd, int code, const char *status, const char* body);
 void readRequest(int fd, char buff[]);
 int parseRequest(const char *req, char *method, char *path);
 int isAdmin(uint32_t ip);
@@ -198,22 +196,6 @@ void sendResponse(int fd, int code, const char *status, const char* contentType,
     int lenHeader =  snprintf(header, 256,"HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %ld\r\nConnection: close\r\n\r\n", code, status, contentType, size);
     send(fd, header, lenHeader, 0);
     send(fd, body, size, 0);
-}
-
-void sendImage(int fd, int code, const char *status, const Image* img)
-{
-    char header[256];
-    int lenHeader =  snprintf(header, 256,"HTTP/1.1 %d %s\r\nContent-Type: image/bmp\r\nContent-Length: %d\r\nConnection: close\r\n\r\n", code, status, img->fileSize);
-    send(fd, header, lenHeader, 0);
-    send(fd, img->data, img->fileSize, 0);
-}
-
-void sendHTML(int fd, int code, const char *status, const char* body)
-{
-    char header[256];
-    int lenHeader =  snprintf(header, 256,"HTTP/1.1 %d %s\r\nContent-Type: text/html\r\nContent-Length: %ld\r\nConnection: close\r\n\r\n", code, status, strlen(body));
-    send(fd, header, lenHeader, 0);
-    send(fd, body, strlen(body), 0);
 }
 
 void readRequest(int fd, char buff[])
