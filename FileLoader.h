@@ -4,11 +4,6 @@
 
 typedef struct
 {
-    unsigned char r, g, b;
-} Pixel;
-
-typedef struct
-{
     unsigned char header[54];
     int dataPos;
     int fileSize;
@@ -18,6 +13,14 @@ typedef struct
     unsigned char *data;
 } Image;
 
+typedef struct 
+{
+    int fileSize;
+    unsigned char *data;
+} TextFile;
+
 Image *loadBMP(char *pFilename);
+TextFile *loadTextFile(char *pFilename);
+void emptyFile(char *pFilename);
 
 #endif

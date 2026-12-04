@@ -68,3 +68,53 @@ Image *loadBMP(char *pFilename)
 
     return bmp;
 }
+
+TextFile *loadTextFile(char *pFilename)
+{
+    TextFile *txt = (TextFile *)malloc(sizeof(TextFile));
+    if (!txt)
+    {
+        printf("Could not allocate memory for text file\n");
+        return NULL;
+    }
+
+    FILE *file = fopen(pFilename, "r");
+    if (!file)
+    {
+        printf("File could not be opened\n");
+        free(txt);
+        return NULL;
+    }
+
+    fseek(file, 0, SEEK_END);
+    txt->fileSize = ftell(file);
+    rewind(file); //go to the beginning of the file 
+
+    txt->data = malloc(sizeof(char) * txt->fileSize);
+    if (!txt->data)
+    {
+        printf("Could not allocate memory for text file data\n");
+        free(txt);
+        fclose(file);
+        return NULL;
+    }
+
+
+    fread(txt->data, 1, txt->fileSize, file);
+
+    fclose(file);
+    return txt;
+}
+
+
+void emptyFile(char *pFilename)
+{
+    FILE* file = fopen(pFilename, "w");
+    if(!file)
+        printf("Could not open file: %s\n", pFilename); 
+    else 
+    {   
+        rewind(file); //go to the beginning of the file 
+        fclose(file);
+    }
+}
