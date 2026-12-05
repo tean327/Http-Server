@@ -1,6 +1,9 @@
 #include"FileLoader.h"
 #include <stdlib.h>
 
+/// @brief This function is used to load a .bmp file from a file path passed in param
+/// @param pFilename The filePath
+/// @return The img in a struct that stores all needed information of it
 Image *loadBMP(char *pFilename)
 {
     Image *bmp = (Image *)malloc(sizeof(Image));
@@ -69,10 +72,14 @@ Image *loadBMP(char *pFilename)
     return bmp;
 }
 
-TextFile *loadTextFile(char *pFilename)
+
+/// @brief Used to load a generic file that could be binary or text based. The file path is passed as parameter of this function
+/// @param pFilename The filePath
+/// @return A struct that contains the fileData but also the size in octets of this file
+GenericFile *loadGenericFile(char *pFilename)
 {
-    TextFile *txt = (TextFile *)malloc(sizeof(TextFile));
-    if (!txt)
+    GenericFile *gF = (GenericFile *)malloc(sizeof(GenericFile));
+    if (!gF)
     {
         printf("Could not allocate memory for text file\n");
         return NULL;
@@ -82,31 +89,32 @@ TextFile *loadTextFile(char *pFilename)
     if (!file)
     {
         printf("File could not be opened\n");
-        free(txt);
+        free(gF);
         return NULL;
     }
 
     fseek(file, 0, SEEK_END);
-    txt->fileSize = ftell(file);
+    gF->fileSize = ftell(file);
     rewind(file); //go to the beginning of the file 
 
-    txt->data = malloc(sizeof(char) * txt->fileSize);
-    if (!txt->data)
+    gF->data = malloc(sizeof(char) * gF->fileSize);
+    if (!gF->data)
     {
         printf("Could not allocate memory for text file data\n");
-        free(txt);
+        free(gF);
         fclose(file);
         return NULL;
     }
 
 
-    fread(txt->data, 1, txt->fileSize, file);
+    fread(gF->data, 1, gF->fileSize, file);
 
     fclose(file);
-    return txt;
+    return gF;
 }
 
-
+/// @brief Used to empty a file stored on the serveur 
+/// @param pFilename the filePath
 void emptyFile(char *pFilename)
 {
     FILE* file = fopen(pFilename, "w");

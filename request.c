@@ -1,5 +1,11 @@
 #include"request.h"
 
+/// @brief this function is used to redirect on a function to handle the request based on the request method
+/// @param request the full request
+/// @param method the request method
+/// @param client_fd the client file descriptor
+/// @param path the path of the request
+/// @param ip the client ip address (ipv4)
 void handleRequest(const char* request, const char* method, int client_fd, char* path, uint32_t ip)
 {
     if(strcmp("GET", method) == 0)
@@ -8,6 +14,10 @@ void handleRequest(const char* request, const char* method, int client_fd, char*
         handlePostRequest(request, client_fd, path, ip);
 }
 
+/// @brief handle the get request
+/// @param client_fd the client file descriptor
+/// @param path the path of the request
+/// @param ip the client ip
 void handleGetRequest(int client_fd, char* path, uint32_t ip)
 {
     char firstPartPath[50];
@@ -104,7 +114,7 @@ void handleGetRequest(int client_fd, char* path, uint32_t ip)
             else
             {
                 printf("%s\n", fullPath);
-                TextFile* txt = loadTextFile(fullPath);
+                GenericFile* txt = loadGenericFile(fullPath);
                 if(!txt)
                 {
                     sendResponse(client_fd, 500, "Internal Server Error", TEXT, "500 Internal Server Error\n", 26);
@@ -122,6 +132,11 @@ void handleGetRequest(int client_fd, char* path, uint32_t ip)
         sendResponse(client_fd, 200, "OK", TEXT, "Hello from my C server !\n", 25);
 }
 
+/// @brief handle the post request
+/// @param request the full request
+/// @param client_fd the client file descriptor
+/// @param path the path of the request
+/// @param ip the client ip address
 void handlePostRequest(const char* request, int client_fd, char* path, uint32_t ip)
 {
     char *receivedData = NULL;

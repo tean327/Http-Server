@@ -8,5 +8,6 @@
 #define BMP "image/bmp"
 #define PNG "image/png"
 #define JPG "image/jpg"
+#define BINARY "application/octet-stream"
 
 #endif
