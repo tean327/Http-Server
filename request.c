@@ -61,6 +61,7 @@ void handleGetRequest(int client_fd, char* path, uint32_t ip)
                             "<body>\n"
                             "  <h1 class=\"center\">Hello from my C server !</h1>\n"
                             "  <img src=\"/img\" class=\"center\">\n"
+                            "  <form action=\"/img/PhotoAnniv2013.bmp\" method=\"POST\"><input type=\"submit\" name=\"effect\" value=\"BLUR\" class=\"center\"></form>\n"
                             "</body>\n"
                             "</html>\n";
 
@@ -126,9 +127,35 @@ void handlePostRequest(const char* request, int client_fd, char* path, uint32_t 
     char *receivedData = NULL;
     if(parsePostRequest(request, &receivedData))
     {
+        int decal = strlen(strstr(receivedData, "=")) + 2;
+        if(decal)
+            receivedData = receivedData+decal;
+
         if(strcmp(receivedData, "EMPTY HELLO") == 0)
         {
             emptyFile("/home/etan-grimault/serveur/hello");
         }
+        else if(strcmp(receivedData, "BLUR") == 0)
+        {
+            if(strcmp(getFileExtension(path), ".bmp") == 0)
+            {
+                printf("helo\n");
+                Image* img = loadBMP(path+1); //+1 pour enlever le '/' du début
+                if(!img)
+                    sendResponse(client_fd, 500, "Internal Server Error", TEXT, "500 Internal Server Error\n", 26);
+                
+                BlurBMP(img, 20);
+
+                sendResponse(client_fd, 200, "OK", BMP, img->data, img->fileSize);
+            } 
+        }
+        else
+        {
+            sendResponse(client_fd, 400, "Bad Request", TEXT,"400 Bad Request, don't have this command\n", 41);    
+        }
+    }
+    else
+    {
+        sendResponse(client_fd, 400, "Bad Request", TEXT,"400 Bad Request\n", 16);
     }
 }
